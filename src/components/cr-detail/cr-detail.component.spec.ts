@@ -66,4 +66,25 @@ describe('CrDetailComponent', () => {
 		expect(fixture.nativeElement.querySelector('.cr-actions__approve').disabled).toBe(true);
 		expect(fixture.nativeElement.querySelector('.cr-timeline__entry:last-child').textContent).toContain('APPROVE');
 	});
+
+	it('rejects a pending change request with a reason', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		const reason: HTMLTextAreaElement = fixture.nativeElement.querySelector('.cr-actions__reason');
+
+		reason.value = 'Incorrect quantity';
+		reason.dispatchEvent(new Event('input'));
+		fixture.detectChanges();
+
+		const rejectButton: HTMLButtonElement = fixture.nativeElement.querySelector('.cr-actions__reject-btn');
+		rejectButton.click();
+		fixture.detectChanges();
+		await flush();
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.querySelector('.cr-status').textContent).toContain('REJECTED');
+		expect(fixture.nativeElement.querySelector('.cr-actions__reject')).toBeNull();
+		expect(fixture.nativeElement.querySelector('.cr-timeline__entry:last-child').textContent).toContain(
+			'Incorrect quantity',
+		);
+	});
 });
