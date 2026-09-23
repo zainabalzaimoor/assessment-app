@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CrDetailComponent } from './cr-detail.component';
 import { SessionService } from '../../session/session.service';
 import { users } from '../../api/fixtures';
+import { CrApiService } from '../../api/cr-api.service';
 import { ReqUser } from '../../models/cr.models';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -86,5 +87,20 @@ describe('CrDetailComponent', () => {
 		expect(fixture.nativeElement.querySelector('.cr-timeline__entry:last-child').textContent).toContain(
 			'Incorrect quantity',
 		);
+	});
+
+	it('shows an error and restores actions when approval fails', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		TestBed.inject(CrApiService).failNext = true;
+
+		const approveButton: HTMLButtonElement = fixture.nativeElement.querySelector('.cr-actions__approve');
+		approveButton.click();
+		fixture.detectChanges();
+		await flush();
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.querySelector('.cr-actions__error').textContent).toContain('Network error');
+		expect(fixture.nativeElement.querySelector('.cr-status').textContent).toContain('PENDING_APPROVAL');
+		expect(fixture.nativeElement.querySelector('.cr-actions__approve').disabled).toBe(false);
 	});
 });
