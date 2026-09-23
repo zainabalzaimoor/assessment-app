@@ -21,4 +21,17 @@ describe('computeDiff', () => {
 		const rows = computeDiff(base, [{ ...base[0], quantity: 11 }, base[1]]);
 		expect(rows.find((r) => r.sku === 'SKU-A')?.kind).toBe('changed');
 	});
+
+	it.each([
+		['unit price', { unitPrice: 550 }],
+		['description', { description: 'Updated Widget A' }],
+	])('detects a %s-only change as changed', (_field, change) => {
+		const rows = computeDiff(base, [{ ...base[0], ...change }, base[1]]);
+		expect(rows.find((row) => row.sku === 'SKU-A')?.kind).toBe('changed');
+	});
+
+	it('classifies identical line items as unchanged', () => {
+		const rows = computeDiff(base, [...base]);
+		expect(rows.every((row) => row.kind === 'unchanged')).toBe(true);
+	});
 });
