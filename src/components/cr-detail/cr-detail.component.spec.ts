@@ -104,6 +104,25 @@ describe('CrDetailComponent', () => {
 		expect(fixture.nativeElement.querySelector('.cr-actions__approve').disabled).toBe(false);
 	});
 
+	it('shows an error and preserves the reason when rejection fails', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		TestBed.inject(CrApiService).failNext = true;
+		const reason: HTMLTextAreaElement = fixture.nativeElement.querySelector('.cr-actions__reason');
+
+		reason.value = 'Incorrect quantity';
+		reason.dispatchEvent(new Event('input'));
+		fixture.detectChanges();
+		fixture.nativeElement.querySelector('.cr-actions__reject-btn').click();
+		fixture.detectChanges();
+		await flush();
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.querySelector('.cr-actions__error').textContent).toContain('Network error');
+		expect(fixture.nativeElement.querySelector('.cr-status').textContent).toContain('PENDING_APPROVAL');
+		expect(fixture.nativeElement.querySelector('.cr-actions__reason').value).toBe('Incorrect quantity');
+		expect(fixture.nativeElement.querySelector('.cr-actions__reject-btn').disabled).toBe(false);
+	});
+
 	it('disables actions and prevents duplicate approval while submitting', async () => {
 		const fixture = await render(users.approver, 'CR-1');
 		const api = TestBed.inject(CrApiService);
