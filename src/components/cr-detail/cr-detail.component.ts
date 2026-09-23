@@ -11,8 +11,7 @@ import { canApprovePolicy } from '../../common/permissions';
 
 /**
  * Change Request DETAIL page: loads a CR and renders the diff/preview, the approval timeline, and
- * permission-aware Approve/Reject actions. `load`, the diff binding, and the template skeleton are
- * provided; the timeline ordering, permission gating, actions, and reject validation are yours.
+ * permission-aware Approve/Reject actions.
  */
 @Component({
 	selector: 'app-cr-detail',
@@ -26,13 +25,12 @@ export class CrDetailComponent implements OnInit {
 	state: ViewState<CrDetail> = idle();
 	submitting = false;
 	actionError?: string;
-	// TODO: add validation so the form is invalid until a reason is entered.
 	rejectControl = new FormControl('', {
 		nonNullable: true,
 		validators: [Validators.required, Validators.pattern(/\S/)],
 	});
 
-	constructor(private readonly api: CrApiService, private readonly session: SessionService) { }
+	constructor(private readonly api: CrApiService, private readonly session: SessionService) {}
 
 	ngOnInit(): void {
 		void this.load();
@@ -59,33 +57,22 @@ export class CrDetailComponent implements OnInit {
 
 	/** Approval timeline, oldest-first. */
 	get timeline(): TimelineEntry[] {
-		// TODO: return the audit entries ordered chronologically (oldest first).
-		return [...(this.detail?.audit ?? [])].sort(
-			(a, b) => Date.parse(a.at) - Date.parse(b.at),
-		);
+		return [...(this.detail?.audit ?? [])].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 	}
 
 	/** Whether the current user may approve the loaded CR. */
 	get canApprove(): boolean {
-		// NOTE: this only looks at the CR status. The UI must also respect the user's permissions. (Fixed)
-		return (
-			this.detail?.status === 'PENDING_APPROVAL' &&
-			canApprovePolicy(this.session.user)
-		);
+		return this.detail?.status === 'PENDING_APPROVAL' && canApprovePolicy(this.session.user);
 	}
 
 	get canReject(): boolean {
-		return (
-			this.detail?.status === 'PENDING_APPROVAL' &&
-			canApprovePolicy(this.session.user)
-		);
+		return this.detail?.status === 'PENDING_APPROVAL' && canApprovePolicy(this.session.user);
 	}
 
 	fmt(amount: number): string {
 		return this.detail ? formatMoney(amount, this.detail.currency) : String(amount);
 	}
 
-	// TODO: perform the approve action through the API and reflect the outcome in the view.
 	async approve(): Promise<void> {
 		if (!this.canApprove || this.submitting) {
 			return;
@@ -95,11 +82,7 @@ export class CrDetailComponent implements OnInit {
 		this.actionError = undefined;
 
 		try {
-			const updated = await this.api.approve(
-				this.session.user,
-				this.id,
-				new Date().toISOString(),
-			);
+			const updated = await this.api.approve(this.session.user, this.id, new Date().toISOString());
 
 			this.state = {
 				status: 'loaded',
@@ -112,8 +95,6 @@ export class CrDetailComponent implements OnInit {
 		}
 	}
 
-	// TODO: require a valid rejectControl, then perform the reject action through the API and
-	//       reflect the outcome in the view.
 	async reject(): Promise<void> {
 		this.rejectControl.markAsTouched();
 
@@ -125,12 +106,7 @@ export class CrDetailComponent implements OnInit {
 		this.actionError = undefined;
 
 		try {
-			const updated = await this.api.reject(
-				this.session.user,
-				this.id,
-				new Date().toISOString(),
-				this.rejectControl.value.trim(),
-			);
+			const updated = await this.api.reject(this.session.user, this.id, new Date().toISOString(), this.rejectControl.value.trim());
 
 			this.state = {
 				status: 'loaded',

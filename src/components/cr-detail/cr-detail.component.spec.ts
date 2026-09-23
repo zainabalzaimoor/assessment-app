@@ -7,12 +7,13 @@ import { ReqUser } from '../../models/cr.models';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-async function render(user: ReqUser, id: string): Promise<ComponentFixture<CrDetailComponent>> {
+async function render(user: ReqUser, id: string, configureApi?: (api: CrApiService) => void): Promise<ComponentFixture<CrDetailComponent>> {
 	TestBed.configureTestingModule({
 		imports: [CrDetailComponent],
 		providers: [{ provide: SessionService, useValue: { user } }],
 	});
 	await TestBed.compileComponents();
+	configureApi?.(TestBed.inject(CrApiService));
 	const fixture = TestBed.createComponent(CrDetailComponent);
 	fixture.componentInstance.id = id;
 	fixture.detectChanges(); // ngOnInit -> load()
@@ -25,6 +26,45 @@ describe('CrDetailComponent', () => {
 	it('loads and renders the change request title', async () => {
 		const fixture = await render(users.approver, 'CR-1');
 		expect(fixture.nativeElement.querySelector('.cr-detail__header h2').textContent).toContain('Add 1 unit of SKU-A');
+	});
+
+	it('renders loading while the change request is pending', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		jest.spyOn(TestBed.inject(CrApiService), 'getChangeRequest').mockReturnValue(new Promise(() => undefined));
+
+		void fixture.componentInstance.load();
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.querySelector('.cr-detail__loading')).not.toBeNull();
+		expect(fixture.nativeElement.querySelector('.cr-detail__header')).toBeNull();
+	});
+
+	it('retries successfully after the initial load fails', async () => {
+		const fixture = await render(users.approver, 'CR-1', (api) => {
+			api.failNext = true;
+		});
+
+		expect(fixture.nativeElement.querySelector('.cr-detail__error')).not.toBeNull();
+		fixture.nativeElement.querySelector('.cr-detail__error button').click();
+		fixture.detectChanges();
+		await flush();
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.querySelector('.cr-detail__header h2').textContent).toContain('Add 1 unit of SKU-A');
+		expect(fixture.nativeElement.querySelector('.cr-detail__error')).toBeNull();
+	});
+
+	it('renders the line-item diff and monetary totals', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		const rows = fixture.nativeElement.querySelectorAll('.cr-diff__row');
+
+		expect(rows.length).toBe(2);
+		expect(rows[0].getAttribute('data-kind')).toBe('changed');
+		expect(rows[0].textContent).toContain('SKU-A');
+		expect(rows[1].getAttribute('data-kind')).toBe('unchanged');
+		expect(fixture.nativeElement.querySelector('.cr-detail__totals').textContent).toContain('USD 8,000.00');
+		expect(fixture.nativeElement.querySelector('.cr-detail__totals').textContent).toContain('USD 8,500.00');
+		expect(fixture.nativeElement.querySelector('.cr-detail__delta').textContent).toContain('USD 500.00');
 	});
 
 	it('disables Approve for a read-only viewer on a pending CR', async () => {
@@ -92,9 +132,7 @@ describe('CrDetailComponent', () => {
 
 		expect(fixture.nativeElement.querySelector('.cr-status').textContent).toContain('REJECTED');
 		expect(fixture.nativeElement.querySelector('.cr-actions__reject')).toBeNull();
-		expect(fixture.nativeElement.querySelector('.cr-timeline__entry:last-child').textContent).toContain(
-			'Incorrect quantity',
-		);
+		expect(fixture.nativeElement.querySelector('.cr-timeline__entry:last-child').textContent).toContain('Incorrect quantity');
 	});
 
 	it('shows an error and restores actions when approval fails', async () => {
