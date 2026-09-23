@@ -56,4 +56,15 @@ describe('CrListComponent', () => {
 		expect(fixture.nativeElement.querySelector('.cr-list__error').textContent).toContain('Network error');
 		expect(fixture.nativeElement.querySelector('.cr-list__table')).toBeNull();
 	});
+
+	it('renders a loading state while change requests are pending', async () => {
+		const fixture = await render(users.approver);
+		jest.spyOn(TestBed.inject(CrApiService), 'listChangeRequests').mockReturnValue(new Promise(() => undefined));
+
+		void fixture.componentInstance.load();
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.querySelector('.cr-list__loading')).not.toBeNull();
+		expect(fixture.nativeElement.querySelector('.cr-list__table')).toBeNull();
+	});
 });
