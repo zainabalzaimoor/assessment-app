@@ -117,4 +117,11 @@ describe('CrDetailComponent', () => {
 		expect(approveButton.disabled).toBe(true);
 		expect(approve).toHaveBeenCalledTimes(1);
 	});
+
+	it('renders an error when the change request is outside the user organization', async () => {
+		const fixture = await render(users.otherOrg, 'CR-1');
+
+		expect(fixture.nativeElement.querySelector('.cr-detail__error').textContent).toContain('Not found');
+		expect(fixture.nativeElement.querySelector('.cr-detail__header')).toBeNull();
+	});
 });
