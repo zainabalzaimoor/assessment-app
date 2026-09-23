@@ -29,7 +29,7 @@ export class CrDetailComponent implements OnInit {
 	// TODO: add validation so the form is invalid until a reason is entered.
 	rejectControl = new FormControl('', {
 		nonNullable: true,
-		validators: [Validators.required],
+		validators: [Validators.required, Validators.pattern(/\S/)],
 	});
 
 	constructor(private readonly api: CrApiService, private readonly session: SessionService) { }

@@ -40,4 +40,16 @@ describe('CrDetailComponent', () => {
 
 		expect(actions).toEqual(['CREATE', 'SUBMIT', 'SEND_FOR_APPROVAL']);
 	});
+
+	it('keeps Reject disabled for a whitespace-only reason', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		const reason: HTMLTextAreaElement = fixture.nativeElement.querySelector('.cr-actions__reason');
+
+		reason.value = '   ';
+		reason.dispatchEvent(new Event('input'));
+		fixture.detectChanges();
+
+		const rejectButton: HTMLButtonElement = fixture.nativeElement.querySelector('.cr-actions__reject-btn');
+		expect(rejectButton.disabled).toBe(true);
+	});
 });
