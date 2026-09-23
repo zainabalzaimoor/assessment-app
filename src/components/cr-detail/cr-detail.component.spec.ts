@@ -15,8 +15,8 @@ async function render(user: ReqUser, id: string, configureApi?: (api: CrApiServi
 	await TestBed.compileComponents();
 	configureApi?.(TestBed.inject(CrApiService));
 	const fixture = TestBed.createComponent(CrDetailComponent);
-	fixture.componentInstance.id = id;
-	fixture.detectChanges(); // ngOnInit -> load()
+	fixture.componentRef.setInput('id', id);
+	fixture.detectChanges(); // ngOnChanges -> load()
 	await flush(); // let the mock API resolve
 	fixture.detectChanges(); // render the loaded state
 	return fixture;
@@ -26,6 +26,17 @@ describe('CrDetailComponent', () => {
 	it('loads and renders the change request title', async () => {
 		const fixture = await render(users.approver, 'CR-1');
 		expect(fixture.nativeElement.querySelector('.cr-detail__header h2').textContent).toContain('Add 1 unit of SKU-A');
+	});
+
+	it('reloads the detail when the selected change request changes', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+
+		fixture.componentRef.setInput('id', 'CR-2');
+		fixture.detectChanges();
+		await flush();
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.querySelector('.cr-detail__header h2').textContent).toContain('Replace SKU-B supplier');
 	});
 
 	it('renders loading while the change request is pending', async () => {

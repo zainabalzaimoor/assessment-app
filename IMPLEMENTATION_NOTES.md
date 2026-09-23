@@ -11,6 +11,7 @@
 - Kept loading, empty, filtered-empty, loaded, and error states explicit in the templates.
 - Reworked the demo UI into a responsive, premium review workspace with a consistent token system, accessible focus states, semantic status treatments, elevated review panels, and a dossier-style detail hierarchy.
 - Refined loading, empty, filtered-empty, and error states into compact contextual panels with clearer recovery copy and less visually aggressive error treatment.
+- Reloaded the detail view when the selected Change Request ID changes, allowing reviewers to move between queue items without recreating the page.
 
 ## 2. Component and state model
 
