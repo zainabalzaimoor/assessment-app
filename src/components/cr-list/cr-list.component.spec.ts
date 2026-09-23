@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CrListComponent } from './cr-list.component';
 import { SessionService } from '../../session/session.service';
 import { users } from '../../api/fixtures';
+import { CrApiService } from '../../api/cr-api.service';
 import { ReqUser } from '../../models/cr.models';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -43,5 +44,16 @@ describe('CrListComponent', () => {
 
 		expect(rows.length).toBe(1);
 		expect(rows[0].textContent).toContain('CR-1');
+	});
+
+	it('renders an error state when loading fails', async () => {
+		const fixture = await render(users.approver);
+		TestBed.inject(CrApiService).failNext = true;
+
+		await fixture.componentInstance.load();
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.querySelector('.cr-list__error').textContent).toContain('Network error');
+		expect(fixture.nativeElement.querySelector('.cr-list__table')).toBeNull();
 	});
 });
