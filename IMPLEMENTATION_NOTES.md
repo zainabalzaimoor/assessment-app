@@ -56,3 +56,12 @@ I used AI to review the assessment requirements, identify edge cases, suggest im
 - Improve accessibility with clearer action progress announcements and focus management after errors.
 - Add cancellation or request identity handling if the real API allows rapid navigation between Change Requests.
 - Confirm scope-specific approval semantics with the backend authorization contract instead of treating every approval scope equivalently.
+
+## 8. Final Verification Tests
+```
+npm test -- --runInBand
+npm run lint
+npm run typecheck
+npm run build
+git diff --check
+```
