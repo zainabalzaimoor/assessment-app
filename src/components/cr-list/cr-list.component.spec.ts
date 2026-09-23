@@ -46,6 +46,18 @@ describe('CrListComponent', () => {
 		expect(rows[0].textContent).toContain('CR-1');
 	});
 
+	it('renders an empty message when no rows match the active status', async () => {
+		const fixture = await render(users.approver);
+		const filter: HTMLSelectElement = fixture.nativeElement.querySelector('.cr-list__filter');
+
+		filter.value = 'CANCELLED';
+		filter.dispatchEvent(new Event('change'));
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.querySelector('.cr-list__filtered-empty')).not.toBeNull();
+		expect(fixture.nativeElement.querySelector('.cr-list__table')).toBeNull();
+	});
+
 	it('renders an error state when loading fails', async () => {
 		const fixture = await render(users.approver);
 		TestBed.inject(CrApiService).failNext = true;
