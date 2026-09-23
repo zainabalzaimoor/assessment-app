@@ -52,4 +52,18 @@ describe('CrDetailComponent', () => {
 		const rejectButton: HTMLButtonElement = fixture.nativeElement.querySelector('.cr-actions__reject-btn');
 		expect(rejectButton.disabled).toBe(true);
 	});
+
+	it('approves a pending change request and updates the rendered view', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		const approveButton: HTMLButtonElement = fixture.nativeElement.querySelector('.cr-actions__approve');
+
+		approveButton.click();
+		fixture.detectChanges();
+		await flush();
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.querySelector('.cr-status').textContent).toContain('APPROVED');
+		expect(fixture.nativeElement.querySelector('.cr-actions__approve').disabled).toBe(true);
+		expect(fixture.nativeElement.querySelector('.cr-timeline__entry:last-child').textContent).toContain('APPROVE');
+	});
 });
