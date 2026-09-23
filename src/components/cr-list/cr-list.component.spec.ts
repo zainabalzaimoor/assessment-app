@@ -30,4 +30,18 @@ describe('CrListComponent', () => {
 		expect(fixture.nativeElement.querySelector('.cr-list__empty')).not.toBeNull();
 		expect(fixture.nativeElement.querySelector('.cr-list__table')).toBeNull();
 	});
+
+	it('filters rendered rows by status', async () => {
+		const fixture = await render(users.approver);
+		const filter: HTMLSelectElement = fixture.nativeElement.querySelector('.cr-list__filter');
+
+		filter.value = 'PENDING_APPROVAL';
+		filter.dispatchEvent(new Event('change'));
+		fixture.detectChanges();
+
+		const rows = fixture.nativeElement.querySelectorAll('.cr-list__row');
+
+		expect(rows.length).toBe(1);
+		expect(rows[0].textContent).toContain('CR-1');
+	});
 });
