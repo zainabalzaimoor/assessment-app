@@ -33,6 +33,14 @@ describe('CrDetailComponent', () => {
 		expect(approveBtn.disabled).toBe(true);
 	});
 
+	it('does not offer actions for a change request that is not pending approval', async () => {
+		const fixture = await render(users.approver, 'CR-2');
+		const approveButton: HTMLButtonElement = fixture.nativeElement.querySelector('.cr-actions__approve');
+
+		expect(approveButton.disabled).toBe(true);
+		expect(fixture.nativeElement.querySelector('.cr-actions__reject')).toBeNull();
+	});
+
 	it('renders the timeline oldest first', async () => {
 		const fixture = await render(users.approver, 'CR-1');
 		const actions = Array.from(fixture.nativeElement.querySelectorAll('.cr-timeline__action')).map((element) =>
