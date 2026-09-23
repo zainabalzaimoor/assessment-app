@@ -103,4 +103,18 @@ describe('CrDetailComponent', () => {
 		expect(fixture.nativeElement.querySelector('.cr-status').textContent).toContain('PENDING_APPROVAL');
 		expect(fixture.nativeElement.querySelector('.cr-actions__approve').disabled).toBe(false);
 	});
+
+	it('disables actions and prevents duplicate approval while submitting', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		const api = TestBed.inject(CrApiService);
+		const approve = jest.spyOn(api, 'approve').mockReturnValue(new Promise(() => undefined));
+		const approveButton: HTMLButtonElement = fixture.nativeElement.querySelector('.cr-actions__approve');
+
+		approveButton.click();
+		fixture.detectChanges();
+		approveButton.click();
+
+		expect(approveButton.disabled).toBe(true);
+		expect(approve).toHaveBeenCalledTimes(1);
+	});
 });
