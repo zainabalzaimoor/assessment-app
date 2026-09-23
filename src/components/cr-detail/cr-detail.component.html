@@ -1,27 +1,55 @@
 <section class="cr-detail">
-	<p *ngIf="state.status === 'loading'" class="cr-detail__loading" role="status">Loading change request…</p>
+	<div *ngIf="state.status === 'loading'" class="cr-detail__loading state-panel" role="status">
+		<span class="state-panel__loader" aria-hidden="true"></span>
+		<div>
+			<h3>Opening review dossier</h3>
+			<p>Retrieving agreement changes and approval history.</p>
+		</div>
+	</div>
 
-	<div *ngIf="state.status === 'error'" class="cr-detail__error" role="alert">
-		<p>Couldn't load this change request: {{ state.error }}</p>
-		<button type="button" (click)="load()">Retry</button>
+	<div *ngIf="state.status === 'error'" class="cr-detail__error state-panel state-panel--error" role="alert">
+		<span class="state-panel__icon" aria-hidden="true">!</span>
+		<div class="state-panel__copy">
+			<p class="section-eyebrow">Request unavailable</p>
+			<h3>We couldn't open this review</h3>
+			<p>The request may belong to another organization or may no longer be available.</p>
+			<small>{{ state.error }}</small>
+		</div>
+		<button type="button" (click)="load()">Try again</button>
 	</div>
 
 	<ng-container *ngIf="state.status === 'loaded' && detail as cr">
 		<header class="cr-detail__header">
-			<h2>{{ cr.title }}</h2>
+			<div class="cr-detail__identity">
+				<p class="section-eyebrow">{{ cr.id }} · {{ cr.agreementId }}</p>
+				<h2>{{ cr.title }}</h2>
+			</div>
 			<span class="cr-status" [attr.data-status]="cr.status">{{ cr.status }}</span>
 			<p class="cr-detail__totals">
-				{{ fmt(cr.baselineTotal) }} → {{ fmt(cr.newTotal) }}
-				<strong class="cr-detail__delta">(Δ {{ fmt(cr.delta) }})</strong>
+				<span><small>Current value</small>{{ fmt(cr.baselineTotal) }}</span>
+				<span class="cr-detail__arrow" aria-hidden="true">→</span>
+				<span><small>Proposed value</small>{{ fmt(cr.newTotal) }}</span>
+				<strong class="cr-detail__delta"><small>Net change</small>+{{ fmt(cr.delta) }}</strong>
 			</p>
 		</header>
 
 		<!-- Diff / preview panel -->
 		<section class="cr-diff">
-			<h3>Proposed changes</h3>
+			<div class="section-heading">
+				<div>
+					<p class="section-eyebrow">Line-item reconciliation</p>
+					<h3>Proposed changes</h3>
+				</div>
+				<span class="section-count">{{ diff.length }} items</span>
+			</div>
 			<table class="cr-diff__table">
 				<thead>
-					<tr><th>SKU</th><th>Change</th><th>Before</th><th>After</th></tr>
+					<tr>
+						<th>SKU</th>
+						<th>Change</th>
+						<th>Before</th>
+						<th>After</th>
+					</tr>
 				</thead>
 				<tbody>
 					<tr *ngFor="let row of diff" class="cr-diff__row" [attr.data-kind]="row.kind">
@@ -36,7 +64,12 @@
 
 		<!-- Approval timeline -->
 		<section class="cr-timeline">
-			<h3>Timeline</h3>
+			<div class="section-heading">
+				<div>
+					<p class="section-eyebrow">Audit record</p>
+					<h3>Timeline</h3>
+				</div>
+			</div>
 			<ol class="cr-timeline__list">
 				<li *ngFor="let entry of timeline" class="cr-timeline__entry">
 					<span class="cr-timeline__action">{{ entry.action }}</span>
@@ -49,21 +82,28 @@
 
 		<!-- Actions -->
 		<section class="cr-actions">
+			<div class="section-heading">
+				<div>
+					<p class="section-eyebrow">Decision</p>
+					<h3>Review action</h3>
+				</div>
+			</div>
 			<p *ngIf="actionError" class="cr-actions__error" role="alert">{{ actionError }}</p>
 
-			<button type="button" class="cr-actions__approve" [disabled]="!canApprove || submitting" (click)="approve()">
-				Approve
-			</button>
+			<button type="button" class="cr-actions__approve" [disabled]="!canApprove || submitting" (click)="approve()">Approve</button>
 
 			<div class="cr-actions__reject" *ngIf="canReject">
 				<label>
 					Reason for rejection
 					<textarea class="cr-actions__reason" [formControl]="rejectControl"></textarea>
 				</label>
-				<p *ngIf="rejectControl.invalid && rejectControl.touched" class="cr-actions__reason-error" role="alert">
-					Please enter a reason.
-				</p>
-				<button type="button" class="cr-actions__reject-btn" [disabled]="!canReject || submitting || rejectControl.invalid" (click)="reject()">
+				<p *ngIf="rejectControl.invalid && rejectControl.touched" class="cr-actions__reason-error" role="alert">Please enter a reason.</p>
+				<button
+					type="button"
+					class="cr-actions__reject-btn"
+					[disabled]="!canReject || submitting || rejectControl.invalid"
+					(click)="reject()"
+				>
 					Reject
 				</button>
 			</div>

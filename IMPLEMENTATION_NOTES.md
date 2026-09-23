@@ -9,12 +9,16 @@
 - Added required, non-whitespace rejection-reason validation.
 - Implemented Approve and Reject calls with submission locking, coherent success updates, and visible failure feedback.
 - Kept loading, empty, filtered-empty, loaded, and error states explicit in the templates.
+- Reworked the demo UI into a responsive, premium review workspace with a consistent token system, accessible focus states, semantic status treatments, elevated review panels, and a dossier-style detail hierarchy.
+- Refined loading, empty, filtered-empty, and error states into compact contextual panels with clearer recovery copy and less visually aggressive error treatment.
 
 ## 2. Component and state model
 
 The list screen loads organization-scoped summaries from `CrApiService` and exposes a `ViewState<CrSummary[]>` to the template. The status filter remains separate UI state, while `visibleRows` derives the displayed rows from the loaded data without modifying it.
 
 The detail screen loads one organization-scoped Change Request into `ViewState<CrDetail>`. The diff and chronological timeline are derived from the loaded detail. Action state is modeled separately through `submitting`, `actionError`, and the rejection `FormControl`. Successful actions replace the loaded detail with the API response, so status, permissions, and timeline update from one source of truth.
+
+The visual direction is “procurement dossier”: an ivory ledger canvas, ink and indigo for trusted structure, emerald for approval, amber for review, and red only for destructive or error states. Layered shadows and restrained corner radii establish hierarchy without reducing the precision expected from an enterprise workflow. The two-pane layout collapses to one column on smaller screens, and interactive states remain visible for keyboard and pointer users.
 
 ## 3. Invariants I keep
 
@@ -58,6 +62,7 @@ I used AI to review the assessment requirements, identify edge cases, suggest im
 - Confirm scope-specific approval semantics with the backend authorization contract instead of treating every approval scope equivalently.
 
 ## 8. Final Verification Tests
+
 ```
 npm test -- --runInBand
 npm run lint
